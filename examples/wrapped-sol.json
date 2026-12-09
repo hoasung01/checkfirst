@@ -1,0 +1,107 @@
+{
+  "address": "So11111111111111111111111111111111111111112",
+  "name": "Wrapped SOL",
+  "symbol": "SOL",
+  "price_usd": 60.4237539999,
+  "fdv_usd": 837479524.788973,
+  "pool": {
+    "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+    "name": "SOL / USDC",
+    "created_at": "2026-05-01T00:00:06Z",
+    "age_days": 222.49682794711808,
+    "liquidity_usd": 14860752.0671,
+    "volume_24h_usd": 71841153.1774918,
+    "price_change_24h_pct": 0.71,
+    "buys_24h": 32124,
+    "sells_24h": 42545,
+    "unique_traders_24h": 7515
+  },
+  "holders": {
+    "count": 10,
+    "top1_pct": 9.2709,
+    "top10_pct": 27.470699999999994
+  },
+  "authorities": {
+    "program": "spl-token",
+    "mint_authority_live": false,
+    "freeze_authority_live": false,
+    "supply": 0,
+    "decimals": 9
+  },
+  "score": 95,
+  "verdict": "SAFE TO CONSIDER",
+  "reasons": [
+    {
+      "check": "Liquidity",
+      "points": 25,
+      "detail": "$14.86M in the biggest pool.",
+      "meaning": "A deep pool means you can usually buy and sell without the price jumping around."
+    },
+    {
+      "check": "24h volume",
+      "points": 15,
+      "detail": "$71.84M traded in the last 24 hours.",
+      "meaning": "Lots of trading. People are actively buying and selling, so the price is set by a real market."
+    },
+    {
+      "check": "Traders",
+      "points": 10,
+      "detail": "7515 different traders in the last 24 hours.",
+      "meaning": "Many different people trading is a good sign — the market is not just one wallet trading with itself."
+    },
+    {
+      "check": "Buys vs sells",
+      "points": 0,
+      "detail": "32124 buys vs 42545 sells in the last 24 hours.",
+      "meaning": "More people sold than bought today. Money is flowing out."
+    },
+    {
+      "check": "Pool age",
+      "points": 10,
+      "detail": "Pool created 222.5 days ago.",
+      "meaning": "This pool has survived for a while. Brand-new pools are where most scams happen."
+    },
+    {
+      "check": "Holder concentration",
+      "points": 0,
+      "detail": "The biggest holder is a liquidity pool, not a person, so we look at the biggest real wallet instead.",
+      "meaning": "Tokens sitting in a pool belong to many traders at once, so they do not count as one owner."
+    },
+    {
+      "check": "Biggest holder",
+      "points": 10,
+      "detail": "The biggest wallet holds 9.3% of the supply.",
+      "meaning": "No single wallet can crash the price on its own."
+    },
+    {
+      "check": "Top 10 holders",
+      "points": 5,
+      "detail": "The top 10 wallets together hold 27.5%.",
+      "meaning": "Ownership is spread out across many wallets."
+    },
+    {
+      "check": "Mint authority",
+      "points": 10,
+      "detail": "Minting is switched off — no new tokens can ever be created.",
+      "meaning": "The supply is fixed. Nobody can dilute your share by printing more."
+    },
+    {
+      "check": "Freeze authority",
+      "points": 5,
+      "detail": "Nobody can freeze your tokens.",
+      "meaning": "Your tokens cannot be locked by anyone else."
+    },
+    {
+      "check": "24h price change",
+      "points": 5,
+      "detail": "Price changed +0.7% in the last 24 hours.",
+      "meaning": "A normal day's move for crypto — nothing alarming."
+    }
+  ],
+  "flags": [],
+  "checked_at_utc": "2026-12-09 11:55 UTC",
+  "links": {
+    "geckoterminal": "https://www.geckoterminal.com/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+    "solscan": "https://solscan.io/token/So11111111111111111111111111111111111111112"
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckFirst — Know before you buy on Solana</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f6f7f9; color: #1a1d21; line-height: 1.5; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  header h1 { font-size: 28px; margin: 0 0 4px; }
+  header h1 .tick { color: #0a7d2c; }
+  header p { color: #555; margin: 0 0 20px; }
+  .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  label { font-weight: 600; display: block; margin-bottom: 6px; }
+  input[type=text] { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #c9ced4; border-radius: 8px; font-family: ui-monospace, monospace; }
+  input[type=text]:focus { outline: 2px solid #0a7d2c; border-color: #0a7d2c; }
+  button.check { width: 100%; margin-top: 12px; font-size: 17px; font-weight: 700; padding: 13px; border: 0; border-radius: 8px; background: #0a7d2c; color: #fff; cursor: pointer; }
+  button.check:disabled { background: #9db8a5; cursor: wait; }
+  .examples { margin-top: 12px; font-size: 14px; color: #555; }
+  .examples button { font-size: 13px; margin: 4px 6px 0 0; padding: 6px 10px; border-radius: 999px; border: 1px solid #c9ced4; background: #fff; cursor: pointer; }
+  .examples button:hover { border-color: #0a7d2c; color: #0a7d2c; }
+  .error { background: #fdecea; border: 1px solid #f5c6c2; color: #7a1f1a; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+  .hidden { display: none; }
+  .verdict { display: flex; align-items: center; gap: 14px; }
+  .light { width: 54px; height: 54px; border-radius: 50%; flex: none; }
+  .light.safe { background: #16a34a; box-shadow: 0 0 0 6px #dcfce7; }
+  .light.careful { background: #d97706; box-shadow: 0 0 0 6px #fef3c7; }
+  .light.avoid { background: #dc2626; box-shadow: 0 0 0 6px #fee2e2; }
+  .verdict h2 { margin: 0; font-size: 22px; }
+  .verdict .score { font-size: 15px; color: #555; }
+  .scorebar { height: 10px; background: #e9ebee; border-radius: 999px; overflow: hidden; margin: 14px 0 4px; }
+  .scorebar > div { height: 100%; }
+  .scorebar .safe { background: #16a34a; }
+  .scorebar .careful { background: #d97706; }
+  .scorebar .avoid { background: #dc2626; }
+  .tokenline { font-size: 15px; margin: 10px 0 0; }
+  .tokenline code { font-size: 13px; color: #555; word-break: break-all; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .metric { background: #f6f7f9; border-radius: 8px; padding: 10px 12px; }
+  .metric .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+  .metric .v { font-size: 17px; font-weight: 700; }
+  .reasons { list-style: none; padding: 0; margin: 0; }
+  .reasons li { border-top: 1px solid #eef0f2; padding: 12px 0; }
+  .reasons li:first-child { border-top: 0; }
+  .reasons .head { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+  .reasons .pts { white-space: nowrap; color: #0a7d2c; }
+  .reasons .pts.zero { color: #b3261e; }
+  .reasons .detail { color: #333; margin: 2px 0; }
+  .reasons .meaning { color: #555; font-size: 14px; }
+  .reasons .meaning::before { content: "What this means: "; font-weight: 600; color: #333; }
+  .links a { color: #0a5c1e; }
+  .fineprint { font-size: 13px; color: #666; }
+  .fineprint a { color: #666; }
+  h3 { margin: 0 0 8px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="tick">✓</span> CheckFirst</h1>
+    <p>Know before you buy on Solana. Paste any token address and get a plain-English verdict in seconds — no wallet, no login, no jargon.</p>
+  </header>
+
+  <div class="card">
+    <label for="addr">Solana token address</label>
+    <input id="addr" type="text" placeholder="Paste a token mint address, e.g. So11111111111111111111111111111111111111112" autocomplete="off" spellcheck="false">
+    <button class="check" id="go">Check this token</button>
+    <div class="examples">Try one:
+      <button data-addr="So11111111111111111111111111111111111111112">Wrapped SOL</button>
+      <button data-addr="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+      <button data-addr="47g7qQbhKwZZ6BF38zYqkjbhaCGBSRftrumBUaNapump">TREND (new &amp; risky)</button>
+    </div>
+  </div>
+
+  <div id="error" class="error hidden"></div>
+
+  <div id="result" class="hidden">
+    <div class="card">
+      <div class="verdict">
+        <div id="light" class="light safe"></div>
+        <div>
+          <h2 id="verdictText">SAFE TO CONSIDER</h2>
+          <div class="score" id="scoreText"></div>
+        </div>
+      </div>
+      <div class="scorebar"><div id="scoreFill" class="safe" style="width:0%"></div></div>
+      <p class="tokenline"><strong id="tokenName"></strong> <span id="tokenSymbol"></span><br><code id="tokenAddr"></code></p>
+      <div class="metrics">
+        <div class="metric"><div class="k">Price</div><div class="v" id="mPrice">—</div></div>
+        <div class="metric"><div class="k">Liquidity (top pool)</div><div class="v" id="mLiq">—</div></div>
+        <div class="metric"><div class="k">Pool age</div><div class="v" id="mAge">—</div></div>
+        <div class="metric"><div class="k">24h volume</div><div class="v" id="mVol">—</div></div>
+        <div class="metric"><div class="k">Buys / sells (24h)</div><div class="v" id="mTx">—</div></div>
+        <div class="metric"><div class="k">Biggest holder</div><div class="v" id="mTop1">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Why this verdict — every check, in plain English</h3>
+      <ul class="reasons" id="reasons"></ul>
+    </div>
+
+    <div class="card links">
+      <h3>Check it yourself</h3>
+      <p><a id="linkGecko" href="#" target="_blank" rel="noopener">View the pool on GeckoTerminal</a><br>
+      <a id="linkSolscan" href="#" target="_blank" rel="noopener">View the token on Solscan</a></p>
+      <p class="fineprint" id="checkedAt"></p>
+    </div>
+  </div>
+
+  <p class="fineprint">Not financial advice. CheckFirst flags what mechanical checks can see — it cannot spot every scam, and a good score is not a buy signal. Data by CoinGecko API. Token authorities read from Solana.</p>
+</div>
+
+<script>
+const addrEl = document.getElementById('addr');
+const goEl = document.getElementById('go');
+const errEl = document.getElementById('error');
+const resEl = document.getElementById('result');
+
+function fmtUsd(v) {
+  if (v === null || v === undefined) return '—';
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return '$' + (v / 1e3).toFixed(1) + 'K';
+  if (v >= 1) return '$' + v.toFixed(2);
+  return '$' + v.toFixed(4);
+}
+function fmtPrice(v) {
+  if (v === null || v === undefined) return '—';
+  if (v >= 1) return '$' + v.toFixed(2);
+  if (v >= 0.01) return '$' + v.toFixed(4);
+  return '$' + v.toExponential(2);
+}
+function fmtAge(days) {
+  if (days === null || days === undefined) return '—';
+  if (days >= 365) return (days / 365).toFixed(1) + ' years';
+  if (days >= 1) return days.toFixed(1) + ' days';
+  const h = days * 24;
+  if (h >= 1) return h.toFixed(1) + ' hours';
+  return Math.max(1, Math.round(days * 24 * 60)) + ' minutes';
+}
+
+async function runCheck(address) {
+  errEl.classList.add('hidden');
+  resEl.classList.add('hidden');
+  goEl.disabled = true;
+  goEl.textContent = 'Checking…';
+  try {
+    const r = await fetch('/api/check?address=' + encodeURIComponent(address));
+    const d = await r.json();
+    if (d.error) { errEl.textContent = d.error; errEl.classList.remove('hidden'); return; }
+    const cls = d.verdict === 'SAFE TO CONSIDER' ? 'safe' : d.verdict === 'BE CAREFUL' ? 'careful' : 'avoid';
+    document.getElementById('light').className = 'light ' + cls;
+    document.getElementById('verdictText').textContent = d.verdict;
+    document.getElementById('scoreText').textContent = 'Score: ' + d.score + ' / 100';
+    const fill = document.getElementById('scoreFill');
+    fill.className = cls;
+    fill.style.width = d.score + '%';
+    document.getElementById('tokenName').textContent = d.name || 'Unknown token';
+    document.getElementById('tokenSymbol').textContent = d.symbol ? '(' + d.symbol + ')' : '';
+    document.getElementById('tokenAddr').textContent = d.address;
+    const p = d.pool || {};
+    document.getElementById('mPrice').textContent = fmtPrice(d.price_usd);
+    document.getElementById('mLiq').textContent = p.liquidity_usd != null ? fmtUsd(p.liquidity_usd) : '—';
+    document.getElementById('mAge').textContent = fmtAge(p.age_days);
+    document.getElementById('mVol').textContent = p.volume_24h_usd != null ? fmtUsd(p.volume_24h_usd) : '—';
+    document.getElementById('mTx').textContent = (p.buys_24h != null && p.sells_24h != null) ? (p.buys_24h + ' / ' + p.sells_24h) : '—';
+    document.getElementById('mTop1').textContent = (d.holders && d.holders.top1_pct != null) ? d.holders.top1_pct.toFixed(1) + '%' : 'Unknown';
+    const list = document.getElementById('reasons');
+    list.innerHTML = '';
+    (d.reasons || []).forEach(function (r) {
+      const li = document.createElement('li');
+      const head = document.createElement('div');
+      head.className = 'head';
+      const name = document.createElement('span');
+      name.textContent = r.check;
+      const pts = document.createElement('span');
+      pts.className = 'pts' + (r.points === 0 ? ' zero' : '');
+      pts.textContent = (r.points > 0 ? '+' : '') + r.points + ' pts';
+      head.appendChild(name); head.appendChild(pts);
+      const detail = document.createElement('div');
+      detail.className = 'detail'; detail.textContent = r.detail;
+      const meaning = document.createElement('div');
+      meaning.className = 'meaning'; meaning.textContent = r.meaning;
+      li.appendChild(head); li.appendChild(detail); li.appendChild(meaning);
+      list.appendChild(li);
+    });
+    const lg = document.getElementById('linkGecko');
+    if (d.links && d.links.geckoterminal) { lg.href = d.links.geckoterminal; lg.parentElement.style.display = ''; }
+    else { lg.parentElement.style.display = 'none'; }
+    document.getElementById('linkSolscan').href = d.links.solscan;
+    document.getElementById('checkedAt').textContent = 'Checked ' + (d.checked_at_utc || '') + '. Data by CoinGecko API.';
+    resEl.classList.remove('hidden');
+  } catch (e) {
+    errEl.textContent = 'Check failed: ' + e.message;
+    errEl.classList.remove('hidden');
+  } finally {
+    goEl.disabled = false;
+    goEl.textContent = 'Check this token';
+  }
+}
+
+goEl.addEventListener('click', function () { runCheck(addrEl.value.trim()); });
+addrEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') runCheck(addrEl.value.trim()); });
+document.querySelectorAll('.examples button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    addrEl.value = b.getAttribute('data-addr');
+    runCheck(addrEl.value);
+  });
+});
+</script>
+</body>
+</html>

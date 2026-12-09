@@ -5,6 +5,10 @@ a plain-English verdict in seconds — SAFE TO CONSIDER / BE CAREFUL / AVOID
 — with simple reasons a crypto newcomer understands. No wallet, no login,
 no jargon.
 
+**Live demo:** https://checkfirst-aoh.pages.dev/ — a static demo with the
+3 real checks from Dec 9, 2026 (Wrapped SOL, USDC, TREND). For a live check
+of any other token, run the local server (`python -m checkfirst serve`).
+
 Built for the Long Tail hackathon (CoinGecko API x Superteam),
 **Consumer Apps track**. This is a different, standalone project from
 TailScout (the author's AI Agents track entry): a consumer safety checker,
@@ -130,9 +134,14 @@ positively with an explanation instead of forcing AVOID.
 
 ## Screenshots
 
-_To be added: screenshots of the UI for Wrapped SOL (green), USDC
-(green) and TREND (red) once the app is hosted. The live example JSON
-files in `examples/` already show exactly what the UI renders._
+Real renders of the live demo (Dec 9, 2026, desktop 1280px). The demo
+embeds the same data as the `examples/` JSON files.
+
+![CheckFirst homepage](screenshots/homepage.png)
+
+![Wrapped SOL — SAFE TO CONSIDER, 95/100](screenshots/wrapped-sol.png)
+
+![TREND — AVOID, 31/100](screenshots/trend-risky.png)
 
 ## What this is not
 
